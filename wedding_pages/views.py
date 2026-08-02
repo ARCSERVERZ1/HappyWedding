@@ -8,18 +8,29 @@ from django.db.models import F
 from typing import Dict, Any
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from django.contrib.auth.mixins import LoginRequiredMixin
 from .models import WeddingProfile
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login, logout
-from django.contrib import messages
-from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login, logout
-from django.contrib import messages
-from django.contrib.auth.forms import AuthenticationForm
 
+from django.contrib.auth import authenticate, login, logout
+from django.contrib import messages
+from django.contrib.auth.forms import AuthenticationForm
+from pathlib import Path
+
+# Folder containing manage.py
+
+
+def get_templates():
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+    templates_dir = BASE_DIR / "Templates"
+
+    TEMPLATES = []
+
+    if templates_dir.exists():
+        for file in sorted(templates_dir.glob("WT_*.html")):
+            display_name = file.stem[3:]  # Remove "WT_"
+            print((file.name, display_name))
+            TEMPLATES.append((file.name, display_name))
+    return TEMPLATES
 
 
 
@@ -66,16 +77,21 @@ def custom_logout_view(request):
     return redirect('login')
 
 class ProfileManageView(View):
-    template_name = 'single_page_crud_profile.html'
+    template_name = 'manage_profiles.html'
     login_url = ''
     # List of templates passed dynamically (can be replaced with DB queries later)
-    TEMPLATES = [
-        ('wedding_invitation.html', 'Golden-Floral'),
-        ('wedding_invitation1.html', 'Golden'),
-        ('simple.html', 'simple-Elegant'),
-        ('New.html', 'New-Temp'),
-        ('Engg-Doc.html', 'Engg-Doc'),
-    ]
+    # TEMPLATES = [
+    #     ('wedding_invitation.html', 'Golden-Floral'),
+    #     ('wedding_invitation1.html', 'Golden'),
+    #     ('simple.html', 'simple-Elegant'),
+    #     ('New.html', 'New-Temp'),
+    #     ('Engg-Doc.html', 'Engg-Doc'),
+    #     ('Indian_blue_gold.html', 'Indian_blue_gold'),
+    #     ('CS01.html', 'CS01'),
+    # ]
+    TEMPLATES = get_templates()
+    print(TEMPLATES)
+
 
     def get(self, request):
         profiles = WeddingProfile.objects.all().order_by('-timestamp')

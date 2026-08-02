@@ -1,0 +1,250 @@
+<!-- =========================================
+FEATURE : UNIVERSAL NATIVE SHARE / COPY LINK
+========================================== -->
+
+<!-- Open Graph Preview Tags -->
+<meta property="og:title" content="{{ decorator_data.groom_name }} & {{ decorator_data.bride_name }} - Wedding Invitation">
+<meta property="og:description" content="{{ decorator_data.wedding_call }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ decorator_data.couple_image.url }}">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+
+<style>
+/* --- Share Container --- */
+.share-container {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    flex-direction: row-reverse; /* Puts FAB on right, menu on left */
+    gap: 15px;
+}
+
+/* --- Floating Universal Share Button --- */
+.universal-share-fab {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(228, 183, 77, 0.85); /* Elegant Gold Border */
+    background: radial-gradient(circle at 30% 30%, #a31336 0%, #5d061f 100%); /* Royal Maroon */
+    color: #fff;
+    box-shadow: 0 8px 25px rgba(93, 6, 31, 0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.universal-share-fab:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 30px rgba(93, 6, 31, 0.6);
+}
+
+.universal-share-fab:active {
+    transform: translateY(0) scale(0.95);
+}
+
+.universal-share-fab svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #F3E5AB;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* --- Slide-out Menu --- */
+.share-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fff;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(228, 183, 77, 0.4);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+
+    /* Hidden state by default */
+    opacity: 0;
+    transform: translateX(20px);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.share-menu.show {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.share-menu-btn {
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.share-menu-btn:hover {
+    background: #f4f4f4;
+}
+
+.share-menu-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* --- Toast Notification --- */
+.copy-toast {
+    position: fixed;
+    bottom: 100px;
+    right: 24px;
+    background: #034a35; /* Elegant Green */
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.copy-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+
+<!-- Share Wrapper -->
+<div class="share-container">
+
+    <!-- Floating Share Button -->
+    <button id="universalShareBtn" class="universal-share-fab" aria-label="Share Invitation">
+        <svg viewBox="0 0 24 24">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+    </button>
+
+    <!-- Slide-out Menu -->
+    <div id="shareMenu" class="share-menu">
+        <button id="waShareBtn" class="share-menu-btn">
+            <svg fill="#25D366" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.031 0C5.385 0 0 5.386 0 12.035c0 2.12.553 4.195 1.6 6.02L.266 23.344l5.424-1.423c1.761.944 3.753 1.442 5.811 1.442 6.645 0 12.032-5.388 12.032-12.037C23.533 5.386 18.677 0 12.031 0zm-.008 21.439c-1.782 0-3.535-.478-5.068-1.385l-.362-.214-3.766.988 1.004-3.67-.236-.376A10.02 10.02 0 0 1 2.008 12.03c0-5.541 4.51-10.054 10.05-10.054 5.542 0 10.052 4.512 10.052 10.054 0 5.542-4.51 10.054-10.054 10.054zm5.512-7.531c-.302-.151-1.792-.884-2.07-9.986-.277-.101-.482-.151-.684.151-.202.302-.781.986-.957 1.188-.176.202-.352.227-.654.076-1.127-.565-2.285-1.258-3.155-2.214-.678-.744-1.144-1.636-1.365-2.585-.025-.101.076-.176.151-.277.151-.151.302-.352.453-.554.101-.151.151-.252.227-.428.101-.202.051-.378-.025-.529-.076-.151-.684-1.649-.933-2.259-.244-.595-.491-.514-.684-.524-.176-.01-.378-.01-.58-.01-.202 0-.529.076-.806.378-.277.302-1.057 1.032-1.057 2.518 0 1.486 1.082 2.923 1.233 3.125.151.202 2.128 3.251 5.157 4.557.721.312 1.284.499 1.724.639.725.23 1.385.198 1.905.12.582-.087 1.792-.732 2.044-1.438.252-.706.252-1.31.176-1.438-.076-.126-.277-.202-.579-.353z"/>
+            </svg>
+            Share on WhatsApp
+        </button>
+        <button id="copyLinkBtn" class="share-menu-btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            Copy Link
+        </button>
+    </div>
+
+</div>
+
+<!-- Toast Notification -->
+<div id="copyToast" class="copy-toast">
+    ✨ Invitation link copied!
+</div>
+
+<script>
+(function(){
+    const fabBtn = document.getElementById("universalShareBtn");
+    const shareMenu = document.getElementById("shareMenu");
+    const waShareBtn = document.getElementById("waShareBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const toast = document.getElementById("copyToast");
+
+    // Ensure absolute URL
+    let inviteUrl = window.location.href;
+    if (!inviteUrl.startsWith("http")) {
+        inviteUrl = "https://" + window.location.host + window.location.pathname;
+    }
+
+    // Toggle menu visibility
+    fabBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        shareMenu.classList.toggle("show");
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener("click", (e) => {
+        if (!shareMenu.contains(e.target) && !fabBtn.contains(e.target)) {
+            shareMenu.classList.remove("show");
+        }
+    });
+
+    // WhatsApp Share Logic
+    waShareBtn.addEventListener("click", () => {
+        const groom = "{{ decorator_data.groom_name|escapejs }}";
+        const bride = "{{ decorator_data.bride_name|escapejs }}";
+        const call = "{{ decorator_data.wedding_call|escapejs }}";
+
+        // NOTE: Make sure these variables exist in your Django context,
+        // or replace them with the exact variable names you use!
+        const venue = "{{ decorator_data.venue_name|escapejs }}";
+        const date = "{{ decorator_data.wedding_date|escapejs }}";
+
+        // Formats the text exactly as requested
+        const waText = `${call}\n${groom} & ${bride}\n📍 ${venue} | ${date}\n${inviteUrl}`;
+        const encodedText = encodeURIComponent(waText);
+
+        // Open WhatsApp
+        window.open(`https://api.whatsapp.com/send?text=${encodedText}`, "_blank");
+        shareMenu.classList.remove("show");
+    });
+
+    // Copy Link Logic
+    copyLinkBtn.addEventListener("click", () => {
+        fallbackCopy(inviteUrl);
+        shareMenu.classList.remove("show");
+    });
+
+    function showToast() {
+        toast.classList.add("show");
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 3000);
+    }
+
+    async function fallbackCopy(urlToCopy) {
+        try {
+            await navigator.clipboard.writeText(urlToCopy);
+            showToast();
+        } catch (err) {
+            // Very old browser fallback
+            const tempInput = document.createElement("input");
+            tempInput.value = urlToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast();
+        }
+    }
+})();
+</script>

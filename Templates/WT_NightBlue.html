@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ decorator_data.groom_name }} & {{ decorator_data.bride_name }} | Wedding Call</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Mukta:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ["Cinzel", "serif"],
+            script: ["Great Vibes", "cursive"],
+            sans: ["Inter", "system-ui", "sans-serif"],
+            hindi: ["Mukta", "sans-serif"]
+          },
+          colors: {
+            royalBlue: "#0a1128",
+            sapphire: "#162a5c",
+            midnight: "#040814",
+            goldBase: "#d4af37",
+            goldLight: "#fce9a1",
+            goldDark: "#997a15",
+            cream: "#fdfbf7"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      overflow-x: hidden;
+      color: #fce9a1;
+      background:
+        radial-gradient(circle at 16% 9%, rgba(212, 175, 55, .20), transparent 28%),
+        radial-gradient(circle at 84% 14%, rgba(22, 42, 92, .60), transparent 30%),
+        radial-gradient(circle at 50% 100%, rgba(212, 175, 55, .15), transparent 34%),
+        linear-gradient(135deg, #040814 0%, #0a1128 44%, #040814 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .12;
+      background:
+        radial-gradient(circle, #d4af37 1px, transparent 1.5px) 0 0 / 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+      z-index: -4;
+    }
+
+    .royal-title {
+      color: transparent;
+      background: linear-gradient(90deg, #997a15, #fce9a1, #ffffff, #d4af37, #997a15);
+      background-size: 320% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 8px 16px rgba(4, 8, 20, .6));
+      animation: goldFlow 6s linear infinite;
+    }
+
+    @keyframes goldFlow {
+      to { background-position: 320% 50%; }
+    }
+
+    /* Redesigned Mandala for Gold & Blue Theme */
+    .mandala {
+      position: absolute;
+      width: clamp(210px, 32vw, 430px);
+      aspect-ratio: 1;
+      border-radius: 999px;
+      pointer-events: none;
+      background:
+        repeating-conic-gradient(from 0deg, rgba(212, 175, 55, .35) 0 4deg, transparent 4deg 8deg),
+        radial-gradient(circle, transparent 0 20%, rgba(212, 175, 55, .25) 21% 23%, transparent 24% 38%, rgba(22, 42, 92, .40) 39% 42%, transparent 43% 57%, rgba(212, 175, 55, .30) 58% 61%, transparent 62%);
+      mask-image: radial-gradient(circle, transparent 0 17%, black 18% 24%, transparent 25% 35%, black 36% 43%, transparent 44% 53%, black 54% 62%, transparent 63%);
+      animation: rotateMandala 60s linear infinite;
+    }
+
+    .mandala.reverse { animation-direction: reverse; }
+
+    @keyframes rotateMandala {
+      to { transform: rotate(360deg); }
+    }
+
+    .arch-panel {
+      clip-path: polygon(0 13%, 7% 13%, 7% 8%, 18% 8%, 18% 3%, 82% 3%, 82% 8%, 93% 8%, 93% 13%, 100% 13%, 100% 100%, 0 100%);
+    }
+
+    .ornate {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .ornate::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(212, 175, 55, .50);
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .border-motif {
+      background:
+        radial-gradient(circle at 20px 17px, rgba(212, 175, 55, .60) 0 4px, transparent 5px),
+        radial-gradient(circle at 43px 17px, rgba(22, 42, 92, .40) 0 6px, transparent 7px),
+        linear-gradient(90deg, transparent, rgba(212, 175, 55, .40), transparent);
+      background-size: 62px 34px, 62px 34px, auto;
+    }
+
+    /* Transformed Petals to look like Marigold (Genda Phool) */
+    .petal {
+      position: fixed;
+      top: -32px;
+      width: 14px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: linear-gradient(135deg, #fce9a1, #f59e0b 60%, #d97706);
+      box-shadow: 0 0 10px rgba(245, 158, 11, .35);
+      pointer-events: none;
+      z-index: 60;
+      opacity: .85;
+    }
+
+    .sparkle {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: #fce9a1;
+      box-shadow: 0 0 15px 2px #d4af37;
+      pointer-events: none;
+      z-index: 59;
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform .75s cubic-bezier(.22, .61, .36, 1);
+    }
+
+    .slide { min-width: 100%; }
+
+    .number-pop { animation: pulse 1.55s ease-in-out infinite; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .copy-done {
+      background: #d4af37 !important;
+      color: #040814 !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .royal-title, .mandala, .number-pop { animation: none; }
+      .slider-track { transition: none; }
+    }
+  </style>
+</head>
+<body class="font-sans">
+  <div id="fx-layer" aria-hidden="true"></div>
+
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-goldBase/40 bg-royalBlue/80 backdrop-blur-xl shadow-lg">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#home" class="flex min-w-0 items-center gap-3 font-serif font-bold text-goldLight">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-goldBase bg-gradient-to-br from-sapphire to-midnight text-goldLight shadow-[0_0_12px_rgba(212,175,55,0.3)]">
+          <!-- Traditional OM symbol -->
+          <span class="font-hindi text-xl font-bold">ॐ</span>
+        </span>
+        <span class="truncate text-lg">{{ decorator_data.groom_name }} & {{ decorator_data.bride_name }}</span>
+      </a>
+      <nav class="flex items-center justify-end gap-2" aria-label="Section navigation">
+        <a class="grid h-10 w-10 place-items-center rounded-full border border-goldBase/50 bg-sapphire/50 text-goldLight shadow transition hover:-translate-y-0.5 hover:bg-goldBase hover:text-midnight" href="#gallery" aria-label="Gallery">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="2"/><path d="m8 15 2.4-2.4a1 1 0 0 1 1.4 0L14 15l1.2-1.2a1 1 0 0 1 1.4 0L19 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </a>
+        <a class="grid h-10 w-10 place-items-center rounded-full border border-goldBase/50 bg-sapphire/50 text-goldLight shadow transition hover:-translate-y-0.5 hover:bg-goldBase hover:text-midnight" href="#events" aria-label="Events">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M7 3v4M17 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </a>
+        <a class="grid h-10 w-10 place-items-center rounded-full border border-goldBase/50 bg-sapphire/50 text-goldLight shadow transition hover:-translate-y-0.5 hover:bg-goldBase hover:text-midnight" href="#contacts" aria-label="Contacts">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M16 11a4 4 0 1 0-8 0M4.5 21a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 7v4M21 9h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="relative grid min-h-screen place-items-center overflow-hidden px-4 pb-16 pt-28 text-center">
+      <span class="mandala -left-28 top-24 opacity-60"></span>
+      <span class="mandala reverse -right-28 bottom-14 opacity-60"></span>
+      <div class="absolute inset-x-0 top-24 h-10 border-motif opacity-50"></div>
+      <div class="absolute inset-x-0 bottom-12 h-10 border-motif opacity-50"></div>
+
+      <div class="reveal arch-panel relative mx-auto max-w-6xl border border-goldBase/60 bg-sapphire/40 px-5 py-16 shadow-[0_30px_90px_rgba(4,8,20,0.8)] backdrop-blur-md sm:px-10 lg:px-16">
+
+        <!-- Traditional Invocation -->
+        <p class="font-hindi text-xl font-bold text-goldBase mb-6 tracking-wider">॥ श्री गणेशाय नमः ॥</p>
+
+        <p class="font-serif text-sm font-black uppercase tracking-[0.34em] text-goldLight/80">With Blessings & Love</p>
+
+        <h1 class="royal-title mt-4 font-serif text-5xl font-black leading-tight sm:text-7xl lg:text-8xl">{{ decorator_data.wedding_call }}</h1>
+
+        <p class="mt-6 font-script text-6xl text-goldLight drop-shadow-md sm:text-7xl">{{ decorator_data.groom_name }} & {{ decorator_data.bride_name }}</p>
+
+        <p class="mx-auto mt-6 max-w-3xl text-lg leading-8 text-cream/90">{{ decorator_data.quotation }}</p>
+
+        <div class="mt-8 inline-block border-y border-goldBase/40 py-4 px-8">
+            <p class="font-serif text-xl font-black text-goldBase">{{ decorator_data.date }} · {{ decorator_data.time }}</p>
+            <p class="mt-2 font-bold text-goldLight/90 tracking-wide">{{ decorator_data.venue_name }}</p>
+        </div>
+
+        <div class="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4" aria-label="Countdown to wedding">
+          <div class="rounded-lg border border-goldBase/40 bg-midnight/60 p-5 shadow-2xl backdrop-blur-sm"><strong id="days" class="number-pop block font-serif text-4xl text-goldLight sm:text-5xl">00</strong><span class="mt-2 block text-xs font-bold uppercase tracking-[0.2em] text-goldBase">Days</span></div>
+          <div class="rounded-lg border border-goldBase/40 bg-midnight/60 p-5 shadow-2xl backdrop-blur-sm"><strong id="hours" class="number-pop block font-serif text-4xl text-goldLight sm:text-5xl">00</strong><span class="mt-2 block text-xs font-bold uppercase tracking-[0.2em] text-goldBase">Hours</span></div>
+          <div class="rounded-lg border border-goldBase/40 bg-midnight/60 p-5 shadow-2xl backdrop-blur-sm"><strong id="minutes" class="number-pop block font-serif text-4xl text-goldLight sm:text-5xl">00</strong><span class="mt-2 block text-xs font-bold uppercase tracking-[0.2em] text-goldBase">Minutes</span></div>
+          <div class="rounded-lg border border-goldBase/40 bg-midnight/60 p-5 shadow-2xl backdrop-blur-sm"><strong id="seconds" class="number-pop block font-serif text-4xl text-goldLight sm:text-5xl">00</strong><span class="mt-2 block text-xs font-bold uppercase tracking-[0.2em] text-goldBase">Seconds</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gallery uses a cream background for contrast -->
+    <section id="gallery" class="bg-cream px-4 py-20 text-midnight sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <h2 class="reveal mb-3 text-center font-serif text-4xl font-black text-royalBlue sm:text-6xl">{{ carousel.carousel_message|default:"Moments Before Forever" }}</h2>
+        <div class="reveal mt-12 overflow-hidden rounded-xl border border-goldBase/80 bg-white shadow-[0_35px_95px_rgba(10,17,40,.15)]">
+          <div class="slider-track" id="slider-track">
+            {% if carousel.carousel_images %}
+                {% for item in carousel.carousel_images %}
+                <article class="slide grid lg:grid-cols-[1.15fr_.85fr]">
+                  <img class="h-[420px] w-full bg-gradient-to-br from-sapphire to-midnight object-cover" src="{{ item.link }}" alt="{{ item.img_name }}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85'">
+                  <div class="grid place-items-center bg-white p-8 text-center">
+                    <div>
+                      <p class="font-serif text-sm font-black uppercase tracking-[0.24em] text-goldDark">Wedding Gallery</p>
+                      <h3 class="mt-3 font-script text-6xl text-sapphire">{{ item.img_name }}</h3>
+                      <p class="mt-4 text-lg leading-8 text-royalBlue/80">A cherished memory from the celebration journey.</p>
+                    </div>
+                  </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <article class="slide grid lg:grid-cols-[1.15fr_.85fr]">
+                  <img class="h-[420px] w-full bg-gradient-to-br from-sapphire to-midnight object-cover" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85" alt="Fallback 1">
+                  <div class="grid place-items-center bg-white p-8 text-center">
+                    <div>
+                      <p class="font-serif text-sm font-black uppercase tracking-[0.24em] text-goldDark">Wedding Gallery</p>
+                      <h3 class="mt-3 font-script text-6xl text-sapphire">Forever</h3>
+                      <p class="mt-4 text-lg leading-8 text-royalBlue/80">A cherished memory from the celebration journey.</p>
+                    </div>
+                  </div>
+                </article>
+            {% endif %}
+          </div>
+          <div class="flex items-center justify-center gap-3 border-t border-goldBase/30 bg-white p-4" id="slider-dots">
+            {% if carousel.carousel_images %}
+                {% for item in carousel.carousel_images %}
+                    <button class="slider-dot h-3 w-3 rounded-full transition-colors {% if forloop.first %}bg-sapphire{% else %}bg-goldBase/40{% endif %}" type="button" aria-label="Show slide {{ forloop.counter }}"></button>
+                {% endfor %}
+            {% else %}
+                <button class="slider-dot h-3 w-3 rounded-full bg-sapphire" type="button" aria-label="Show slide 1"></button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Events Section back to Deep Blue -->
+    <section id="events" class="relative overflow-hidden bg-gradient-to-br from-midnight via-royalBlue to-sapphire px-4 py-20 text-cream sm:px-6 lg:px-8">
+      <span class="mandala -left-32 top-8 opacity-20"></span>
+      <span class="mandala reverse -right-32 bottom-0 opacity-20"></span>
+      <div class="relative mx-auto max-w-6xl">
+        <h2 class="reveal mb-12 text-center font-serif text-4xl font-black text-goldLight sm:text-6xl">Auspicious Events</h2>
+        <div class="grid gap-6 md:grid-cols-2" id="events-list">
+            {% for event in events_list %}
+            <article class="event-card ornate rounded-xl border border-goldBase/50 bg-midnight/40 p-8 shadow-2xl backdrop-blur-md transition hover:bg-sapphire/30">
+              <h3 class="font-serif text-2xl font-bold text-goldBase">{{ event.event_name }}</h3>
+              <p class="mt-3 font-semibold text-goldLight/90">{{ event.date_time }}</p>
+              <p class="mt-3 text-cream/80">{{ event.event_address }}</p>
+              {% if event.special_mentions %}
+                <p class="mt-4 text-sm font-medium italic text-goldLight/70">{{ event.special_mentions }}</p>
+              {% endif %}
+              <a class="mt-6 inline-flex rounded-full border border-goldBase/70 px-6 py-2 text-sm font-bold text-goldLight transition hover:bg-goldBase hover:text-midnight" href="{{ event.location_link }}" target="_blank" rel="noreferrer">View Location</a>
+            </article>
+            {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="bg-cream px-4 py-20 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <h2 class="reveal mb-12 text-center font-serif text-4xl font-black text-sapphire sm:text-6xl">Family Contacts</h2>
+        <div class="grid gap-8 lg:grid-cols-2" id="contacts-list">
+            {% if contact.groom %}
+            <article class="contact-card ornate rounded-xl border border-goldBase/60 bg-white p-8 shadow-[0_20px_50px_rgba(10,17,40,.08)] transition hover:-translate-y-1">
+              <h3 class="font-serif text-3xl font-black text-sapphire">Groom's Side</h3>
+              {% if contact.groom.message %}
+                <p class="mt-3 leading-7 text-royalBlue/70">{{ contact.groom.message }}</p>
+              {% endif %}
+              <div class="mt-8 space-y-4">
+                {% for person in contact.groom.contacts %}
+                  <div class="rounded-lg border border-goldBase/30 bg-cream/50 p-5">
+                    <p class="font-bold text-midnight">{{ person.name }}</p>
+                    <p class="text-sm font-semibold text-goldDark">{{ person.relation }}</p>
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                      <span class="font-bold text-sapphire">{{ person.phone }}</span>
+                      <button class="copy-btn rounded-full bg-sapphire px-4 py-2 text-xs font-bold text-goldLight transition hover:bg-midnight" data-phone="{{ person.phone }}" type="button">Copy Number</button>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+            {% endif %}
+
+            {% if contact.bride %}
+            <article class="contact-card ornate rounded-xl border border-goldBase/60 bg-white p-8 shadow-[0_20px_50px_rgba(10,17,40,.08)] transition hover:-translate-y-1">
+              <h3 class="font-serif text-3xl font-black text-sapphire">Bride's Side</h3>
+              {% if contact.bride.message %}
+                <p class="mt-3 leading-7 text-royalBlue/70">{{ contact.bride.message }}</p>
+              {% endif %}
+              <div class="mt-8 space-y-4">
+                {% for person in contact.bride.contacts %}
+                  <div class="rounded-lg border border-goldBase/30 bg-cream/50 p-5">
+                    <p class="font-bold text-midnight">{{ person.name }}</p>
+                    <p class="text-sm font-semibold text-goldDark">{{ person.relation }}</p>
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                      <span class="font-bold text-sapphire">{{ person.phone }}</span>
+                      <button class="copy-btn rounded-full bg-sapphire px-4 py-2 text-xs font-bold text-goldLight transition hover:bg-midnight" data-phone="{{ person.phone }}" type="button">Copy Number</button>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </article>
+            {% endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative overflow-hidden bg-gradient-to-b from-sapphire to-midnight px-4 py-16 text-center text-cream sm:px-6 lg:px-8 border-t-4 border-goldBase">
+    <span class="mandala -left-16 top-6 opacity-20"></span>
+    <span class="mandala reverse -right-16 bottom-4 opacity-20"></span>
+    <div class="relative mx-auto max-w-4xl rounded-xl border border-goldBase/40 bg-midnight/50 p-10 shadow-[0_0_50px_rgba(212,175,55,.15)] backdrop-blur-md">
+      <p class="font-script text-5xl text-goldLight sm:text-7xl">With love & blessings</p>
+      <p class="mx-auto mt-6 max-w-2xl text-lg leading-8 text-cream/80">{{ decorator_data.footer_message }}</p>
+      <p class="mt-8 font-serif text-sm font-black uppercase tracking-[0.28em] text-goldBase">{{ decorator_data.groom_name }} & {{ decorator_data.bride_name }}</p>
+      <div class="mt-4 flex items-center justify-center gap-4">
+        <div class="h-px w-12 bg-goldBase/50"></div>
+        <p class="font-serif text-xs font-bold tracking-widest text-goldLight/60">{{ decorator_data.date }}</p>
+        <div class="h-px w-12 bg-goldBase/50"></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function setupCountdown() {
+      const weddingDate = new Date("{{ decorator_data.date|escapejs }} {{ decorator_data.time|escapejs }}").getTime();
+      const fields = {
+        days: document.getElementById("days"),
+        hours: document.getElementById("hours"),
+        minutes: document.getElementById("minutes"),
+        seconds: document.getElementById("seconds")
+      };
+
+      if (!weddingDate) return;
+
+      function pad(value) { return String(value).padStart(2, "0"); }
+
+      function updateCountdown() {
+        const distance = Math.max(0, weddingDate - Date.now());
+        const total = Math.floor(distance / 1000);
+        fields.days.textContent = pad(Math.floor(total / 86400));
+        fields.hours.textContent = pad(Math.floor((total % 86400) / 3600));
+        fields.minutes.textContent = pad(Math.floor((total % 3600) / 60));
+        fields.seconds.textContent = pad(total % 60);
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+
+    function setupSlider() {
+      const track = document.getElementById("slider-track");
+      const dots = Array.from(document.querySelectorAll(".slider-dot"));
+      if (!track || dots.length === 0) return;
+
+      let slideIndex = 0;
+
+      function showSlide(index) {
+        slideIndex = (index + dots.length) % dots.length;
+        track.style.transform = `translateX(-${slideIndex * 100}%)`;
+        dots.forEach((dot, dotIndex) => {
+          dot.classList.toggle("bg-sapphire", dotIndex === slideIndex);
+          dot.classList.toggle("bg-goldBase/40", dotIndex !== slideIndex);
+        });
+      }
+
+      dots.forEach((dot, index) => dot.addEventListener("click", () => showSlide(index)));
+      if (dots.length > 1) setInterval(() => showSlide(slideIndex + 1), 4200);
+    }
+
+    function setupCopyButtons() {
+      document.querySelectorAll(".copy-btn").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const phone = button.dataset.phone;
+          try {
+            await navigator.clipboard.writeText(phone);
+          } catch (error) {
+            const input = document.createElement("input");
+            input.value = phone;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand("copy");
+            input.remove();
+          }
+          const original = button.textContent;
+          button.textContent = "Copied";
+          button.classList.add("copy-done");
+          setTimeout(() => {
+            button.textContent = original;
+            button.classList.remove("copy-done");
+          }, 1400);
+        });
+      });
+    }
+
+    function createFloatingEffects() {
+      const layer = document.getElementById("fx-layer");
+      // Marigold petals
+      for (let i = 0; i < 25; i += 1) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = `${Math.random() * 100}vw`;
+        layer.appendChild(petal);
+        gsap.to(petal, {
+          y: "112vh",
+          x: gsap.utils.random(-120, 120),
+          rotation: gsap.utils.random(180, 720),
+          duration: gsap.utils.random(9, 18),
+          delay: gsap.utils.random(0, 10),
+          repeat: -1,
+          ease: "none"
+        });
+      }
+
+      // Golden Sparkles
+      for (let i = 0; i < 50; i += 1) {
+        const sparkle = document.createElement("span");
+        sparkle.className = "sparkle";
+        sparkle.style.left = `${Math.random() * 100}vw`;
+        sparkle.style.top = `${Math.random() * 100}vh`;
+        layer.appendChild(sparkle);
+        gsap.to(sparkle, {
+          opacity: gsap.utils.random(.10, .9),
+          scale: gsap.utils.random(.4, 1.5),
+          duration: gsap.utils.random(1.5, 4),
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut"
+        });
+      }
+    }
+
+    function setupAnimations() {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.utils.toArray(".reveal, .event-card, .contact-card").forEach((item) => {
+        gsap.from(item, {
+          scrollTrigger: { trigger: item, start: "top 88%" },
+          y: 40,
+          opacity: 0,
+          duration: .8,
+          ease: "power3.out"
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setupCountdown();
+        setupSlider();
+        setupCopyButtons();
+        createFloatingEffects();
+        setupAnimations();
+    });
+  </script>
+</body>
+{% include "standard/feature_bundle.html" %}
+</html>

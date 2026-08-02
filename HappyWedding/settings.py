@@ -131,3 +131,14 @@ MEDIA_URL = '/media/'
 
 # 2. The actual folder on your computer/server where files get saved
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# 1. The URL prefix used to access static files in the browser
+STATIC_URL = 'static/'
+
+# 2. Additional directories where Django will look for static files during development
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+# 3. The directory where static files will be gathered when running 'collectstatic' for production
+STATIC_ROOT = BASE_DIR / "staticfiles"
