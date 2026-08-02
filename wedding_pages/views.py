@@ -57,7 +57,7 @@ def custom_login_view(request):
         'form': form,
         'next': request.GET.get('next', '')
     }
-    return render(request, 'login.html', context)
+    return render(request, 'Login.html', context)
 
 
 def custom_logout_view(request):
