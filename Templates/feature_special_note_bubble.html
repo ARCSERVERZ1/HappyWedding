@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wedding Memory Wall</title>
+    <style>
+        :root {
+            --maroon: #800000;
+            --maroon-dark: #5a0000;
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --rose-pink: #E6A8D7;
+            --cream: #FDFBF7;
+            --white: #FFFFFF;
+            --text-main: #333333;
+            --glass-bg: rgba(253, 251, 247, 0.85);
+            --glass-border: rgba(212, 175, 55, 0.4);
+            --shadow-premium: 0 20px 40px rgba(128, 0, 0, 0.15);
+            --font-heading: 'Georgia', serif;
+            --font-body: 'Arial', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-body); background-color: #f9f9f9; overflow-x: hidden; }
+
+        #wedding-bubble-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+            width: 70px; height: 70px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--rose-pink), var(--maroon));
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6), inset 0 0 10px rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center; cursor: grab;
+            touch-action: none; transition: transform 0.2s ease-out;
+            animation: float 4s ease-in-out infinite, glow 2s alternate infinite;
+            user-select: none;
+        }
+        #wedding-bubble-container:active { cursor: grabbing; }
+        #wedding-bubble-container:hover { transform: scale(1.1); }
+        #wedding-bubble-container .heart-icon { font-size: 32px; animation: heartbeat 1.5s infinite; pointer-events: none; }
+
+        #wedding-bubble-tooltip {
+            position: absolute; right: 85px; top: 50%; transform: translateY(-50%);
+            background: var(--glass-bg); backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border); color: var(--maroon);
+            padding: 8px 15px; border-radius: 20px; font-family: var(--font-heading);
+            font-size: 14px; font-weight: bold; white-space: nowrap; box-shadow: var(--shadow-premium);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        #wedding-bubble-container:hover #wedding-bubble-tooltip { opacity: 1; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); z-index: 10000;
+            display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px;
+            width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 30px;
+            box-shadow: var(--shadow-premium); position: relative; transform: scale(0.8) translateY(50px);
+            opacity: 0; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); opacity: 1; }
+
+        .btn-close {
+            position: absolute; top: 15px; right: 20px; font-size: 28px; color: var(--maroon);
+            cursor: pointer; background: none; border: none; transition: transform 0.3s;
+        }
+        .btn-close:hover { transform: rotate(90deg) scale(1.2); }
+
+        .modal-header { text-align: center; margin-bottom: 20px; }
+        .modal-header h2 { font-family: var(--font-heading); color: var(--maroon); font-size: 26px; margin-bottom: 5px; }
+
+        .request-note {
+            background: rgba(255, 255, 255, 0.7); border-left: 4px solid var(--gold);
+            padding: 15px; border-radius: 8px; margin-bottom: 25px; font-size: 13.5px; line-height: 1.5; color: var(--text-main);
+        }
+        .request-note h3 { color: var(--maroon); font-family: var(--font-heading); margin-bottom: 8px; font-size: 16px; }
+        .request-note p, .request-note ul { margin-bottom: 8px; }
+        .request-note ul { padding-left: 20px; }
+
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-control {
+            width: 100%; padding: 12px 15px; border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 8px; background: rgba(255, 255, 255, 0.6); font-family: var(--font-body);
+            font-size: 15px; color: var(--text-main); transition: all 0.3s ease;
+        }
+        .form-control:focus { outline: none; border-color: var(--maroon); background: #fff; box-shadow: 0 0 8px rgba(212, 175, 55, 0.3); }
+        textarea.form-control { resize: none; height: 120px; }
+        .char-counter { text-align: right; font-size: 12px; color: #777; margin-top: 5px; }
+
+        .btn-submit {
+            width: 100%; padding: 15px; background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+            color: var(--white); border: 2px solid var(--gold); border-radius: 30px; font-size: 16px;
+            font-weight: bold; font-family: var(--font-heading); cursor: pointer; text-transform: uppercase;
+            letter-spacing: 1px; box-shadow: 0 5px 15px rgba(128, 0, 0, 0.3); transition: all 0.3s ease;
+        }
+        .btn-submit:hover { background: linear-gradient(135deg, var(--maroon-dark), var(--maroon)); transform: translateY(-2px); }
+
+        #confirm-modal .modal-content { text-align: center; }
+        #confirm-modal h2 { color: var(--maroon); margin-bottom: 15px; font-family: var(--font-heading); }
+        #confirm-modal ul { text-align: left; margin: 15px auto; display: inline-block; padding: 0; list-style: none; }
+        #confirm-modal ul li { margin-bottom: 8px; color: var(--maroon-dark); font-weight: bold; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 25px; }
+        .btn-secondary {
+            flex: 1; padding: 12px; background: transparent; color: var(--maroon);
+            border: 2px solid var(--maroon); border-radius: 30px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;
+        }
+        .btn-secondary:hover { background: rgba(128, 0, 0, 0.05); }
+
+        #success-modal .modal-content { text-align: center; background: transparent; border: none; box-shadow: none; }
+        #success-modal h2 {
+            color: var(--white); font-size: 32px; font-family: var(--font-heading);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5); animation: bounceIn 1s cubic-bezier(0.280, 0.840, 0.420, 1);
+        }
+
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 15%, 45% { transform: scale(1.2); } 30%, 60% { transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes glow { from { box-shadow: 0 0 10px rgba(212, 175, 55, 0.5); } to { box-shadow: 0 0 25px rgba(212, 175, 55, 0.9); } }
+        @keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+
+        #heart-rain { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10001; overflow: hidden; }
+        .falling-heart { position: absolute; color: var(--rose-pink); font-size: 24px; opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Floating Bubble -->
+    <div id="wedding-bubble-container">
+        <div class="heart-icon">❤️</div>
+        <div id="wedding-bubble-tooltip">❤️ Leave Your Special Note</div>
+    </div>
+
+    <!-- 2. Main Form Modal -->
+    <div id="main-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="btn-close" id="close-main">&times;</button>
+            <div class="modal-header">
+                <h2>Wedding Memory Wall</h2>
+            </div>
+            <div class="request-note">
+                <h3>💌 A Small Request</h3>
+                <p>Your heartfelt wishes will become a permanent part of our Wedding Memory Wall.</p>
+                <ul>
+                    <li>Please use this space only for your memories and kind words.</li>
+                </ul>
+            </div>
+
+            <form id="SpecialNote-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" id="b-name" class="form-control" placeholder="Name (Optional, defaults to Anonymous)">
+                </div>
+                <div class="form-group">
+                    <select id="b-side" class="form-control" required>
+                        <option value="" disabled selected>Select Side *</option>
+                        <option value="Bride Family">Bride Family</option>
+                        <option value="Groom Family">Groom Family</option>
+                        <option value="Bride Friend">Bride Friend</option>
+                        <option value="Groom Friend">Groom Friend</option>
+                        <option value="Bride Relative">Bride Relative</option>
+                        <option value="Groom Relative">Groom Relative</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <textarea id="b-msg" class="form-control" maxlength="500" required placeholder="Write your message here... *"></textarea>
+                    <div class="char-counter"><span id="char-count">0</span> / 500</div>
+                </div>
+                <button type="submit" class="btn-submit">Leave My Note</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>❤️ One Last Moment...</h2>
+            <p>Your message will become a permanent part of our Wedding Memory Wall.</p>
+            <ul>
+                <li>✓ Cannot be edited</li>
+                <li>✓ Cannot be deleted</li>
+            </ul>
+            <div class="btn-group">
+                <button type="button" class="btn-secondary" id="btn-go-back">Go Back</button>
+                <button type="button" class="btn-submit" style="flex:1;" id="btn-final-submit">❤️ Yes, Submit Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Success Modal -->
+    <div id="success-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Thank You for Your Wishes! ❤️</h2>
+        </div>
+    </div>
+
+    <div id="heart-rain"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bubble = document.getElementById('wedding-bubble-container');
+            const mainModal = document.getElementById('main-modal');
+            const confirmModal = document.getElementById('confirm-modal');
+            const successModal = document.getElementById('success-modal');
+            const closeMain = document.getElementById('close-main');
+
+            const form = document.getElementById('SpecialNote-form');
+            const inputName = document.getElementById('b-name');
+            const inputSide = document.getElementById('b-side');
+            const inputMsg = document.getElementById('b-msg');
+            const charCount = document.getElementById('char-count');
+
+            const btnGoBack = document.getElementById('btn-go-back');
+            const btnFinalSubmit = document.getElementById('btn-final-submit');
+            const heartRainContainer = document.getElementById('heart-rain');
+
+            let isSubmitting = false;
+
+            // --- DRAG LOGIC FOR BUBBLE ---
+            let isDragging = false;
+            let startX, startY;
+            let initialLeft, initialTop;
+            let hasDragged = false;
+
+            const startDrag = (e) => {
+                isDragging = true;
+                hasDragged = false;
+
+                const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+                startX = clientX;
+                startY = clientY;
+
+                const rect = bubble.getBoundingClientRect();
+                initialLeft = rect.left;
+                initialTop = rect.top;
+
+                // Disable floating CSS animation while dragging
+                bubble.style.animation = 'none';
+
+                // Switch positioning from bottom/right to left/top to avoid layout glitches
+                bubble.style.bottom = 'auto';
+                bubble.style.right = 'auto';
+                bubble.style.left = `${initialLeft}px`;
+                bubble.style.top = `${initialTop}px`;
+            };
+
+            const doDrag = (e) => {
+                if (!isDragging) return;
+
+                const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+                const deltaX = clientX - startX;
+                const deltaY = clientY - startY;
+
+                if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
+                    hasDragged = true;
+                }
+
+                let newLeft = initialLeft + deltaX;
+                let newTop = initialTop + deltaY;
+
+                // Keep bubble bounded inside the screen
+                const maxLeft = window.innerWidth - bubble.offsetWidth;
+                const maxTop = window.innerHeight - bubble.offsetHeight;
+
+                newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+                newTop = Math.max(0, Math.min(newTop, maxTop));
+
+                bubble.style.left = `${newLeft}px`;
+                bubble.style.top = `${newTop}px`;
+            };
+
+            const stopDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                // Re-enable ambient float animation
+                bubble.style.animation = 'float 4s ease-in-out infinite, glow 2s alternate infinite';
+            };
+
+            // Mouse events
+            bubble.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', doDrag);
+            window.addEventListener('mouseup', stopDrag);
+
+            // Touch events
+            bubble.addEventListener('touchstart', startDrag, { passive: true });
+            window.addEventListener('touchmove', doDrag, { passive: true });
+            window.addEventListener('touchend', stopDrag);
+
+            // Click interaction for bubble (Only open if user clicked without dragging)
+            bubble.addEventListener('click', () => {
+                if (!hasDragged) {
+                    mainModal.classList.add('active');
+                }
+            });
+
+            closeMain.addEventListener('click', () => mainModal.classList.remove('active'));
+
+            inputMsg.addEventListener('input', () => {
+                charCount.textContent = inputMsg.value.length;
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!inputSide.value || !inputMsg.value.trim()) return;
+                mainModal.classList.remove('active');
+                confirmModal.classList.add('active');
+            });
+
+            btnGoBack.addEventListener('click', () => {
+                confirmModal.classList.remove('active');
+                mainModal.classList.add('active');
+            });
+
+            // Geolocation tracking
+            let geoData = { lat: "", lng: "" };
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        geoData.lat = position.coords.latitude;
+                        geoData.lng = position.coords.longitude;
+                    },
+                    (error) => { console.warn("Geolocation denied."); }
+                );
+            }
+
+            // Final POST submission to Django backend with explicit wid URL
+            btnFinalSubmit.addEventListener('click', () => {
+                if (isSubmitting) return;
+                isSubmitting = true;
+                btnFinalSubmit.innerText = "Posting...";
+
+                const postUrl = "{% url 'manage_memory_wall' wid %}";
+                const method = 'POST';
+
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const formData = new URLSearchParams();
+                formData.append('username', inputName.value.trim() || "Anonymous");
+                formData.append('side', inputSide.value);
+                formData.append('message', inputMsg.value.trim());
+                formData.append('latitude', geoData.lat);
+                formData.append('longitude', geoData.lng);
+
+                console.log("=== MEMORY WALL SUBMISSION DEBUG ===");
+                console.log("Target URL:", postUrl);
+                console.log("HTTP Method:", method);
+                console.log("Payload Object:", Object.fromEntries(formData));
+
+                fetch(postUrl, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: formData.toString()
+                })
+                .then(async response => {
+                    console.log("Server Response Status:", response.status);
+                    if (response.ok) {
+                        confirmModal.classList.remove('active');
+                        showSuccess();
+                    } else {
+                        const errorText = await response.text();
+                        console.error("Server Error Details:", errorText);
+                        alert('Something went wrong. Please check the browser console for details.');
+                        isSubmitting = false;
+                        btnFinalSubmit.innerText = "❤️ Yes, Submit Note";
+                    }
+                })
+                .catch(error => {
+                    console.error('Network or Fetch Error:', error);
+                    isSubmitting = false;
+                    btnFinalSubmit.innerText = "❤️ Yes, Submit Note";
+                });
+            });
+
+            const showSuccess = () => {
+                successModal.classList.add('active');
+                createHeartRain();
+
+                setTimeout(() => {
+                    successModal.classList.remove('active');
+                    form.reset();
+                    charCount.textContent = "0";
+                    isSubmitting = false;
+                    btnFinalSubmit.innerText = "❤️ Yes, Submit Note";
+                    heartRainContainer.innerHTML = '';
+                    bubble.style.display = 'none';
+                }, 4000);
+            };
+
+            const createHeartRain = () => {
+                const symbols = ['❤️', '✨', '💖', '✿'];
+                for (let i = 0; i < 35; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('falling-heart');
+                    heart.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                    heart.style.left = `${Math.random() * 100}vw`;
+                    heart.style.fontSize = `${Math.random() * 20 + 15}px`;
+                    heart.style.animation = `fall ${Math.random() * 2 + 2}s linear ${Math.random() * 1}s forwards`;
+                    heartRainContainer.appendChild(heart);
+                }
+            };
+        });
+    </script>
+</body>
+</html>
